@@ -1,0 +1,10 @@
+videos_noue/
+relatorios/
+__pycache__/
+*.pyc
+*.pyo
+*.mp4
+*.txt
+!requirements.txt
+*.log
+.env

@@ -1,0 +1,37 @@
+{
+  "perfil": "https://www.tiktok.com/@pinkrecomenda",
+  "marca": "Nouê Cosméticos",
+  "dias_retroativos": 7,
+  "palavras_noue": ["nouê", "noue", "noué", "nowe", "noo-ê", "cosméticos", "noê"],
+  "noue_minimo_mencoes": 1,
+  "cupons_aprovados": [],
+  "alertas": {
+    "carrinho_laranja": [
+      "carrinho laranja",
+      "carrinho",
+      "link na bio",
+      "link do video",
+      "compra pelo link",
+      "linka na bio"
+    ],
+    "cupom_desconto": [
+      "cupom",
+      "código",
+      "codigo",
+      "desconto",
+      "use o código",
+      "use o cupom",
+      "off",
+      "%off",
+      "porcentagem",
+      "promo"
+    ]
+  },
+  "edicao": {
+    "buffer_segundos": 2,
+    "auto_corte": true
+  },
+  "pasta_videos": "videos_noue",
+  "pasta_relatorios": "relatorios",
+  "sleep_entre_downloads": 8
+}

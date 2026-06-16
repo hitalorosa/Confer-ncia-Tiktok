@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferência TikTok — Nouê Cosméticos</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #0a0f1e;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.header {
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-left h1 { font-size: 17px; font-weight: 700; color: #f8fafc; }
+.header-left p { font-size: 12px; color: #64748b; margin-top: 2px; }
+.btn-run {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: opacity .15s;
+}
+.btn-run:hover { opacity: .85; }
+.btn-run:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Layout ── */
+.main { max-width: 960px; margin: 0 auto; padding: 28px 24px; }
+
+/* ── Stats ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.stat {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+.stat .val {
+  font-size: 32px;
+  font-weight: 800;
+  color: #7dd3fc;
+  line-height: 1;
+}
+.stat .val.red { color: #f87171; }
+.stat .lbl { font-size: 12px; color: #64748b; margin-top: 6px; }
+
+/* ── Card ── */
+.card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #64748b;
+  margin-bottom: 16px;
+}
+
+/* ── URL Form ── */
+.url-row { display: flex; gap: 10px; }
+.url-input {
+  flex: 1;
+  background: #0a0f1e;
+  border: 1px solid #374151;
+  border-radius: 9px;
+  padding: 11px 14px;
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s;
+}
+.url-input:focus { border-color: #7dd3fc; }
+.url-input::placeholder { color: #4b5563; }
+
+.btn-analisar {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: white;
+  border: none;
+  padding: 11px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity .15s;
+}
+.btn-analisar:hover { opacity: .85; }
+.btn-analisar:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Log Box ── */
+.log-box {
+  display: none;
+  background: #0a0f1e;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: #94a3b8;
+  max-height: 180px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+.log-box.show { display: block; }
+
+/* ── Result Card ── */
+.result-card {
+  display: none;
+  background: #0d1526;
+  border: 1px solid #1e3a5f;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 14px;
+}
+.result-card.show { display: block; }
+.result-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: #f1f5f9; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 3px;
+}
+.tag-green { background: #14532d; color: #86efac; }
+.tag-red   { background: #7f1d1d; color: #fca5a5; }
+.tag-yellow { background: #713f12; color: #fde68a; }
+
+.trecho-list {
+  margin-top: 10px;
+  background: #060c1a;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.trecho-item { margin-bottom: 6px; }
+.trecho-ts { color: #475569; font-family: monospace; font-size: 11px; margin-right: 6px; }
+.trecho-txt { color: #fecaca; }
+
+.edited-note { font-size: 12px; color: #86efac; margin-top: 10px; }
+
+/* ── History List ── */
+.hist-list { list-style: none; }
+.hist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-bottom: 1px solid #1f2937;
+}
+.hist-item:last-child { border-bottom: none; }
+.hist-link {
+  color: #7dd3fc;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hist-link:hover { text-decoration: underline; }
+.hist-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+.hist-date { font-size: 12px; color: #4b5563; }
+
+.empty-msg { font-size: 13px; color: #4b5563; text-align: center; padding: 20px; }
+
+/* ── Resumo ── */
+pre.resumo {
+  background: #0a0f1e;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 12.5px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  color: #94a3b8;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* ── Progress overlay for full conference ── */
+.conf-status {
+  display: none;
+  background: #0a0f1e;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-family: monospace;
+  color: #94a3b8;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.conf-status.show { display: block; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>📋 Conferência TikTok — Nouê Cosméticos</h1>
+    <p>@pinkrecomenda &nbsp;·&nbsp; Auditoria semanal automática</p>
+  </div>
+  <button class="btn-run" id="btnConferencia" onclick="rodarConferencia()">
+    ▶ Rodar Conferência Agora
+  </button>
+</div>
+
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="val">{{ stats.total_relatorios }}</div>
+      <div class="lbl">Conferências realizadas</div>
+    </div>
+    <div class="stat">
+      <div class="val">{{ stats.ultima_data }}</div>
+      <div class="lbl">Última conferência</div>
+    </div>
+    <div class="stat">
+      <div class="val red">{{ stats.total_alertas }}</div>
+      <div class="lbl">Alertas na última conferência</div>
+    </div>
+  </div>
+
+  <!-- Analisar URL avulso -->
+  <div class="card">
+    <div class="card-title">Analisar Vídeo Avulso</div>
+    <div class="url-row">
+      <input
+        type="text"
+        class="url-input"
+        id="urlInput"
+        placeholder="Cole aqui a URL do vídeo do TikTok..."
+        onkeydown="if(event.key==='Enter') analisarUrl()"
+      >
+      <button class="btn-analisar" id="btnAnalisar" onclick="analisarUrl()">Analisar</button>
+    </div>
+    <div class="log-box" id="logBox"></div>
+    <div class="result-card" id="resultCard"></div>
+  </div>
+
+  <!-- Status da conferência -->
+  <div id="confCard" style="display:none" class="card">
+    <div class="card-title">Progresso da Conferência</div>
+    <div class="conf-status show" id="confLog"></div>
+  </div>
+
+  <!-- Histórico -->
+  <div class="card">
+    <div class="card-title">Histórico de Conferências</div>
+    {% if relatorios %}
+    <ul class="hist-list">
+      {% for r in relatorios %}
+      <li class="hist-item">
+        <a class="hist-link" href="/relatorio/{{ r }}" target="_blank">
+          <span class="hist-dot"></span>
+          Conferência de {{ r }}
+        </a>
+        <span class="hist-date">{{ r }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-msg">Nenhuma conferência realizada ainda. Clique em "Rodar Conferência Agora" para começar.</p>
+    {% endif %}
+  </div>
+
+  <!-- Resumo última conferência -->
+  {% if ultimo_resumo %}
+  <div class="card">
+    <div class="card-title">Resumo da Última Conferência</div>
+    <pre class="resumo">{{ ultimo_resumo }}</pre>
+  </div>
+  {% endif %}
+
+</div><!-- /main -->
+
+<script>
+const LABELS = {
+  carrinho_laranja: '🔴 Carrinho Laranja',
+  cupom_desconto: '🔴 Cupom/Código'
+};
+
+/* ── Analisar URL ──────────────────────────────────────── */
+async function analisarUrl() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { alert('Cole uma URL do TikTok!'); return; }
+
+  const btn = document.getElementById('btnAnalisar');
+  btn.disabled = true;
+  btn.textContent = 'Analisando...';
+
+  const logBox = document.getElementById('logBox');
+  logBox.className = 'log-box show';
+  logBox.innerHTML = '';
+
+  const resultCard = document.getElementById('resultCard');
+  resultCard.className = 'result-card';
+  resultCard.innerHTML = '';
+
+  const addLog = (msg) => {
+    logBox.innerHTML += escapeHtml(msg) + '<br>';
+    logBox.scrollTop = logBox.scrollHeight;
+  };
+
+  addLog('🔍 Iniciando análise...');
+
+  try {
+    const resp = await fetch('/analisar', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url})
+    });
+    const data = await resp.json();
+
+    if (data.erro) { addLog('❌ ' + data.erro); return; }
+
+    const es = new EventSource('/progresso/' + data.job_id);
+    es.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.heartbeat) return;
+      if (msg.msg) addLog(msg.msg);
+      if (msg.done) {
+        es.close();
+        btn.disabled = false;
+        btn.textContent = 'Analisar';
+        if (msg.erro) {
+          addLog('❌ Erro: ' + msg.erro);
+        } else if (msg.resultado) {
+          mostrarResultado(msg.resultado);
+        }
+      }
+    };
+    es.onerror = () => {
+      es.close();
+      btn.disabled = false;
+      btn.textContent = 'Analisar';
+    };
+  } catch(e) {
+    addLog('❌ Erro de conexão: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Analisar';
+  }
+}
+
+function mostrarResultado(v) {
+  const analise = v.analise || {};
+  const alertas = analise.alertas || {};
+  const tipos = Object.keys(alertas);
+
+  const noueTag = analise.noue_confirmado
+    ? `<span class="tag tag-green">✅ Nouê Confirmado</span>`
+    : `<span class="tag tag-yellow">⚠️ Nouê não identificado</span>`;
+
+  const alertaTags = tipos.length
+    ? tipos.map(t => `<span class="tag tag-red">${LABELS[t] || t}</span>`).join('')
+    : `<span class="tag tag-green">✅ Sem alertas de compliance</span>`;
+
+  let trechosHtml = '';
+  if (tipos.length) {
+    trechosHtml = '<div class="trecho-list">';
+    for (const [tipo, trechos] of Object.entries(alertas)) {
+      for (const t of trechos) {
+        trechosHtml += `<div class="trecho-item">
+          <span class="trecho-ts">[${t.inicio}s–${t.fim}s]</span>
+          <span class="trecho-txt">${escapeHtml(t.texto)}</span>
+        </div>`;
+      }
+    }
+    trechosHtml += '</div>';
+  }
+
+  const editadoHtml = v.video_editado && v.video_editado !== v.video_path
+    ? `<p class="edited-note">✂️ Vídeo editado automaticamente salvo com sucesso.</p>`
+    : '';
+
+  const card = document.getElementById('resultCard');
+  card.className = 'result-card show';
+  card.innerHTML = `
+    <div class="result-title">${escapeHtml(v.titulo || '(sem título)')}</div>
+    <div>${noueTag} ${alertaTags}</div>
+    ${trechosHtml}
+    ${editadoHtml}
+  `;
+}
+
+/* ── Rodar Conferência ─────────────────────────────────── */
+async function rodarConferencia() {
+  const ok = confirm('Rodar a conferência completa agora?\n\nIsso vai listar, baixar e transcrever todos os vídeos Nouê dos últimos 7 dias. Pode levar alguns minutos.');
+  if (!ok) return;
+
+  const btn = document.getElementById('btnConferencia');
+  btn.disabled = true;
+  btn.textContent = '⏳ Rodando...';
+
+  const confCard = document.getElementById('confCard');
+  confCard.style.display = 'block';
+  const confLog = document.getElementById('confLog');
+  confLog.innerHTML = '🚀 Iniciando conferência...<br>';
+
+  try {
+    const resp = await fetch('/conferencia/rodar', {method: 'POST'});
+    const {job_id} = await resp.json();
+
+    const es = new EventSource('/progresso/' + job_id);
+    es.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.heartbeat) return;
+      if (msg.msg) {
+        confLog.innerHTML += escapeHtml(msg.msg) + '<br>';
+        confLog.scrollTop = confLog.scrollHeight;
+      }
+      if (msg.done) {
+        es.close();
+        btn.disabled = false;
+        btn.textContent = '▶ Rodar Conferência Agora';
+        confLog.innerHTML += '<br>✅ Concluído! <a href="/" style="color:#7dd3fc;text-decoration:none" onclick="location.reload()">Recarregar página →</a>';
+      }
+    };
+    es.onerror = () => {
+      es.close();
+      btn.disabled = false;
+      btn.textContent = '▶ Rodar Conferência Agora';
+    };
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = '▶ Rodar Conferência Agora';
+    alert('Erro ao iniciar: ' + e.message);
+  }
+}
+
+/* ── Utils ─────────────────────────────────────────────── */
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
